@@ -1,0 +1,46 @@
+{
+  "name": "@job-search/tracker",
+  "version": "1.0.0",
+  "description": "TypeScript library for tracking job applications",
+  "author": "Jeremy Melanson <1080872+zish@users.noreply.github.com>",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "job-search",
+    "job-tracker",
+    "job-application",
+    "knex",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zish/job-search.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zish/job-search/issues"
+  },
+  "homepage": "https://github.com/zish/job-search#readme",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "dependencies": {
+    "knex": "^3.1.0",
+    "pino": "^9.0.0",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.0",
+    "typescript": "^5.4.0"
+  }
+}

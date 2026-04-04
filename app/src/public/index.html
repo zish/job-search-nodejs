@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Search Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-width: 220px;
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --navy-hover: #334155;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-light: #ede9fe;
+      --white: #ffffff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --yellow: #ca8a04;
+      --yellow-light: #fef9c3;
+      --blue: #2563eb;
+      --blue-light: #dbeafe;
+      --orange: #ea580c;
+      --orange-light: #ffedd5;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+      --radius: 8px;
+      --radius-sm: 4px;
+      --radius-lg: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ===== SIDEBAR ===== */
+    #sidebar {
+      width: var(--sidebar-width);
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--navy-hover);
+    }
+
+    .sidebar-brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.3px;
+      line-height: 1.3;
+    }
+
+    .sidebar-brand p {
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav {
+      padding: 12px 0;
+      flex: 1;
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 8px 20px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 20px;
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: var(--navy-hover);
+      color: var(--white);
+    }
+
+    .nav-item.active {
+      background: rgba(79, 70, 229, 0.15);
+      color: var(--white);
+      border-left-color: var(--accent);
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.75;
+    }
+
+    .nav-item.active .nav-icon,
+    .nav-item:hover .nav-icon {
+      opacity: 1;
+    }
+
+    /* ===== MAIN ===== */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #header {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 28px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    #header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ===== CONTENT ===== */
+    #content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, transform 0.1s;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--gray-100);
+      color: var(--gray-700);
+      border: 1px solid var(--gray-200);
+    }
+    .btn-secondary:hover { background: var(--gray-200); }
+
+    .btn-danger {
+      background: var(--red-light);
+      color: var(--red);
+    }
+    .btn-danger:hover { background: #fca5a5; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--gray-600);
+      padding: 6px 10px;
+    }
+    .btn-ghost:hover { background: var(--gray-100); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* ===== SELECT / INPUT ===== */
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--gray-800);
+      background: var(--white);
+      border: 1px solid var(--gray-300);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .filter-select {
+      width: auto;
+      min-width: 160px;
+    }
+
+    /* ===== CARDS / TABLE ===== */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: var(--gray-50);
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--gray-500);
+      border-bottom: 1px solid var(--gray-200);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    tbody tr:hover { background: var(--gray-50); }
+
+    tbody td {
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--gray-700);
+      border-bottom: 1px solid var(--gray-100);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .td-primary {
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .td-muted {
+      color: var(--gray-500);
+      font-size: 13px;
+    }
+
+    /* ===== STATUS BADGES ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .badge-draft      { background: var(--gray-100); color: var(--gray-600); }
+    .badge-applied    { background: var(--blue-light); color: var(--blue); }
+    .badge-phone_screen { background: var(--purple-light); color: var(--purple); }
+    .badge-interview  { background: var(--orange-light); color: var(--orange); }
+    .badge-offer      { background: var(--yellow-light); color: var(--yellow); }
+    .badge-accepted   { background: var(--green-light); color: var(--green); }
+    .badge-rejected   { background: var(--red-light); color: var(--red); }
+    .badge-withdrawn  { background: var(--gray-200); color: var(--gray-600); }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--gray-500);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    /* ===== LOADING ===== */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      color: var(--gray-500);
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--gray-200);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== TOAST ===== */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--gray-800);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 280px;
+    }
+
+    .toast.toast-error { background: var(--red); }
+    .toast.toast-success { background: var(--green); }
+
+    @keyframes slideIn {
+      from { transform: translateX(20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: fadeIn 0.15s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--gray-500);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      font-size: 18px;
+      line-height: 1;
+      transition: background 0.1s, color 0.1s;
+    }
+    .modal-close:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    .modal-body { padding: 20px 24px; }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ===== FORM ===== */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-top: 3px;
+    }
+
+    /* ===== DETAIL PANEL ===== */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .detail-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .detail-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .detail-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin-bottom: 8px;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .detail-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--gray-500);
+    }
+
+    .detail-section {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .detail-section:last-child { border-bottom: none; }
+
+    .detail-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--gray-500);
+      margin-bottom: 12px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .detail-field label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--gray-400);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .detail-field span {
+      font-size: 14px;
+      color: var(--gray-700);
+    }
+
+    .detail-field a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .detail-field a:hover { text-decoration: underline; }
+
+    /* ===== ACTIVITY TIMELINE ===== */
+    .timeline {
+      list-style: none;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 12px;
+      padding-bottom: 16px;
+      position: relative;
+    }
+
+    .timeline-item:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 28px;
+      bottom: 0;
+      width: 1px;
+      background: var(--gray-200);
+    }
+
+    .timeline-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      border: 2px solid var(--gray-200);
+    }
+
+    .timeline-dot.system { background: var(--accent-light); border-color: var(--accent); }
+    .timeline-dot.user { background: var(--green-light); border-color: var(--green); }
+
+    .timeline-content {
+      flex: 1;
+      padding-top: 4px;
+    }
+
+    .timeline-event {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 2px;
+    }
+
+    .timeline-details {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-bottom: 2px;
+    }
+
+    .timeline-time {
+      font-size: 11px;
+      color: var(--gray-400);
+    }
+
+    /* ===== STATUS CHANGE ===== */
+    .status-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-select {
+      width: auto;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    /* ===== CONTACT CARDS ===== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .contact-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .contact-card-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-bottom: 2px;
+    }
+
+    .contact-card-title {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-bottom: 10px;
+    }
+
+    .contact-card-info {
+      font-size: 12px;
+      color: var(--gray-600);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+
+    .contact-card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ===== NOTES ===== */
+    .note-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .note-content {
+      font-size: 14px;
+      color: var(--gray-700);
+      line-height: 1.6;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+    }
+
+    .note-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .note-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: var(--gray-100);
+      color: var(--gray-600);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* ===== SOURCE LIST ===== */
+    .source-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .source-item:last-child { border-bottom: none; }
+
+    .source-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .source-url {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .source-url:hover { text-decoration: underline; }
+
+    /* ===== BACK BUTTON ===== */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gray-500);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-bottom: 16px;
+      background: none;
+      border: none;
+      transition: color 0.1s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    /* ===== TOOLBAR ===== */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== LOG NOTE FORM ===== */
+    .log-note-form {
+      background: var(--gray-50);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      padding: 14px;
+    }
+
+    .log-note-form input,
+    .log-note-form textarea {
+      margin-bottom: 8px;
+    }
+
+    .log-note-form-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ===== SALARY DISPLAY ===== */
+    .salary-range {
+      font-size: 14px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .detail-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      #sidebar { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== LINK DISPLAY ===== */
+    .link-value {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .link-value:hover { text-decoration: underline; }
+
+    .actions-cell {
+      display: flex;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+
+    /* ===== CHECKBOX TOGGLE ===== */
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--gray-700);
+      cursor: pointer;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: auto;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <h1>Job Search</h1>
+    <p>Tracker</p>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Workspace</div>
+    <div class="nav-item active" data-view="applications">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A1 1 0 0119 9.414V19a2 2 0 01-2 2z"/>
+      </svg>
+      Applications
+    </div>
+    <div class="nav-item" data-view="companies">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+      </svg>
+      Companies
+    </div>
+    <div class="nav-item" data-view="agencies">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+      Agencies
+    </div>
+    <div class="nav-item" data-view="contacts">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+      </svg>
+      Contacts
+    </div>
+    <div class="nav-section-label" style="margin-top:8px;">Organization</div>
+    <div class="nav-item" data-view="notes">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+      </svg>
+      Notes
+    </div>
+    <div class="nav-item" data-view="sources">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+      </svg>
+      Job Sources
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <header id="header">
+    <h2 id="header-title">Applications</h2>
+    <div class="header-actions" id="header-actions"></div>
+  </header>
+  <div id="content">
+    <div class="loading"><div class="spinner"></div> Loading…</div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script>
+// ===== API HELPERS =====
+const API = '/api';
+
+async function apiFetch(path, options = {}) {
+  const res = await fetch(`${API}${path}`, {
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+    ...options,
+  });
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+const api = {
+  get: (path) => apiFetch(path),
+  post: (path, body) => apiFetch(path, { method: 'POST', body: JSON.stringify(body) }),
+  patch: (path, body) => apiFetch(path, { method: 'PATCH', body: JSON.stringify(body) }),
+  delete: (path) => apiFetch(path, { method: 'DELETE' }),
+};
+
+// ===== TOAST =====
+function showToast(message, type = 'default') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = message;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ===== MODAL =====
+function openModal({ title, body, onSubmit, submitLabel = 'Save', cancelLabel = 'Cancel' }) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <h3>${esc(title)}</h3>
+        <button class="modal-close" aria-label="Close">&#x2715;</button>
+      </div>
+      <div class="modal-body">${body}</div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-action="cancel">${esc(cancelLabel)}</button>
+        <button class="btn btn-primary" data-action="submit">${esc(submitLabel)}</button>
+      </div>
+    </div>
+  `;
+  overlay.querySelector('.modal-close').addEventListener('click', () => overlay.remove());
+  overlay.querySelector('[data-action="cancel"]').addEventListener('click', () => overlay.remove());
+  overlay.querySelector('[data-action="submit"]').addEventListener('click', async () => {
+    try {
+      await onSubmit(overlay);
+      overlay.remove();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  // Focus first input
+  setTimeout(() => overlay.querySelector('input, textarea, select')?.focus(), 50);
+  return overlay;
+}
+
+function getFormData(overlay, fields) {
+  const data = {};
+  fields.forEach(f => {
+    const el = overlay.querySelector(`[name="${f}"]`);
+    if (!el) return;
+    if (el.type === 'checkbox') {
+      data[f] = el.checked;
+    } else if (el.type === 'number') {
+      data[f] = el.value ? Number(el.value) : undefined;
+    } else {
+      data[f] = el.value.trim() || undefined;
+    }
+  });
+  return data;
+}
+
+// ===== HELPERS =====
+function esc(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function fmtDateTime(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+function statusBadge(status) {
+  const label = status.replace(/_/g, ' ');
+  return `<span class="badge badge-${status}">${esc(label)}</span>`;
+}
+
+function statusOptions(selected) {
+  const statuses = ['draft','applied','phone_screen','interview','offer','accepted','rejected','withdrawn'];
+  return statuses.map(s => `<option value="${s}" ${s === selected ? 'selected' : ''}>${s.replace(/_/g,' ')}</option>`).join('');
+}
+
+function salary(min, max, currency = 'USD') {
+  if (!min && !max) return '—';
+  const fmt = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n);
+  if (min && max) return `${fmt(min)} – ${fmt(max)}`;
+  if (min) return `From ${fmt(min)}`;
+  return `Up to ${fmt(max)}`;
+}
+
+// ===== STATE =====
+let currentView = 'applications';
+let companies = [];
+let agencies = [];
+let sources = [];
+
+// ===== ROUTER =====
+function navigate(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.view === view);
+  });
+
+  const titles = {
+    applications: 'Applications',
+    companies: 'Companies',
+    agencies: 'Employment Agencies',
+    contacts: 'Contacts',
+    notes: 'Notes',
+    sources: 'Job Sources',
+  };
+  document.getElementById('header-title').textContent = titles[view] || view;
+  document.getElementById('header-actions').innerHTML = '';
+
+  const views = {
+    applications: renderApplicationsView,
+    companies: renderCompaniesView,
+    agencies: renderAgenciesView,
+    contacts: renderContactsView,
+    notes: renderNotesView,
+    sources: renderSourcesView,
+  };
+
+  (views[view] || (() => {}))();
+}
+
+// Preload reference data
+async function preloadRefData() {
+  [companies, agencies, sources] = await Promise.all([
+    api.get('/companies'),
+    api.get('/agencies'),
+    api.get('/job-sources'),
+  ]);
+}
+
+function companyName(id) {
+  if (!id) return null;
+  return companies.find(c => String(c.id) === String(id))?.name ?? id;
+}
+
+function agencyName(id) {
+  if (!id) return null;
+  return agencies.find(a => String(a.id) === String(id))?.name ?? id;
+}
+
+function sourceName(id) {
+  if (!id) return null;
+  return sources.find(s => String(s.id) === String(id))?.name ?? id;
+}
+
+// ===== APPLICATIONS VIEW =====
+async function renderApplicationsView() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+
+  setHeaderBtn('+ New Application', openApplicationModal);
+
+  let apps = [];
+  try {
+    await preloadRefData();
+    apps = await api.get('/applications');
+  } catch (err) {
+    content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠</div><h3>Error</h3><p>${esc(err.message)}</p></div>`;
+    return;
+  }
+
+  let filteredApps = apps;
+  let currentFilter = 'all';
+
+  function renderTable() {
+    const list = currentFilter === 'all' ? filteredApps : filteredApps.filter(a => a.status === currentFilter);
+    if (list.length === 0) {
+      return `<div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <h3>No applications yet</h3>
+        <p>Start tracking your job search by adding your first application.</p>
+      </div>`;
+    }
+    return `
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Position</th>
+                <th>Company / Agency</th>
+                <th>Status</th>
+                <th>Source</th>
+                <th>Applied</th>
+                <th>Location</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(app => `
+                <tr data-id="${app.application_id}">
+                  <td class="td-primary">${esc(app.title)}</td>
+                  <td>${esc(companyName(app.company_id) || agencyName(app.agency_id) || '—')}</td>
+                  <td>${statusBadge(app.status)}</td>
+                  <td class="td-muted">${esc(sourceName(app.source_id) || '—')}</td>
+                  <td class="td-muted">${fmtDate(app.applied_at)}</td>
+                  <td class="td-muted">${app.remote ? '🌐 Remote' : esc(app.location || '—')}</td>
+                  <td>
+                    <div class="actions-cell">
+                      <button class="btn btn-ghost btn-sm" data-edit="${app.application_id}">Edit</button>
+                      <button class="btn btn-danger btn-sm" data-delete="${app.application_id}">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    const filtered = currentFilter === 'all' ? apps : apps.filter(a => a.status === currentFilter);
+    filteredApps = filtered;
+
+    content.innerHTML = `
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select class="filter-select" id="status-filter">
+            <option value="all">All Statuses</option>
+            <option value="draft">Draft</option>
+            <option value="applied">Applied</option>
+            <option value="phone_screen">Phone Screen</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="accepted">Accepted</option>
+            <option value="rejected">Rejected</option>
+            <option value="withdrawn">Withdrawn</option>
+          </select>
+          <span style="font-size:13px;color:var(--gray-500)">${filtered.length} application${filtered.length !== 1 ? 's' : ''}</span>
+        </div>
+      </div>
+      <div id="app-table-wrap">${renderTable()}</div>
+    `;
+
+    document.getElementById('status-filter').value = currentFilter;
+    document.getElementById('status-filter').addEventListener('change', (e) => {
+      currentFilter = e.target.value;
+      render();
+    });
+
+    // Row click → detail
+    content.querySelectorAll('tbody tr').forEach(row => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('.actions-cell')) return;
+        const id = row.dataset.id;
+        const app = apps.find(a => String(a.application_id) === String(id));
+        renderApplicationDetail(app, () => renderApplicationsView());
+      });
+    });
+
+    // Edit buttons
+    content.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.edit;
+        const app = apps.find(a => String(a.application_id) === String(id));
+        openApplicationModal(app, async (updated) => {
+          apps = apps.map(a => String(a.application_id) === String(id) ? updated : a);
+          render();
+        });
+      });
+    });
+
+    // Delete buttons
+    content.querySelectorAll('[data-delete]').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!confirm('Delete this application? This cannot be undone.')) return;
+        const id = btn.dataset.delete;
+        try {
+          await api.delete(`/applications/${id}`);
+          apps = apps.filter(a => String(a.application_id) !== String(id));
+          render();
+          showToast('Application deleted', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    });
+  }
+
+  render();
+}
+
+function openApplicationModal(existing = null, onSaved = null) {
+  const isEdit = !!existing;
+  const companyOptions = `<option value="">None</option>${companies.map(c => `<option value="${c.id}" ${existing?.company_id == c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}`;
+  const agencyOptions = `<option value="">None</option>${agencies.map(a => `<option value="${a.id}" ${existing?.agency_id == a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}`;
+  const sourceOptions = `<option value="">None</option>${sources.map(s => `<option value="${s.id}" ${existing?.source_id == s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}`;
+
+  const body = `
+    <div class="form-group">
+      <label>Job Title *</label>
+      <input name="title" type="text" placeholder="Software Engineer" value="${esc(existing?.title || '')}" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Company</label>
+        <select name="company_id">${companyOptions}</select>
+      </div>
+      <div class="form-group">
+        <label>Agency</label>
+        <select name="agency_id">${agencyOptions}</select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Job Source</label>
+        <select name="source_id">${sourceOptions}</select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status">${statusOptions(existing?.status || 'draft')}</select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Job URL</label>
+      <input name="job_url" type="url" placeholder="https://..." value="${esc(existing?.job_url || '')}" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Location</label>
+        <input name="location" type="text" placeholder="New York, NY" value="${esc(existing?.location || '')}" />
+      </div>
+      <div class="form-group">
+        <label>Applied Date</label>
+        <input name="applied_at" type="date" value="${existing?.applied_at ? existing.applied_at.slice(0,10) : ''}" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Salary Min</label>
+        <input name="salary_min" type="number" placeholder="80000" value="${existing?.salary_min || ''}" />
+      </div>
+      <div class="form-group">
+        <label>Salary Max</label>
+        <input name="salary_max" type="number" placeholder="120000" value="${existing?.salary_max || ''}" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Currency</label>
+        <input name="currency" type="text" placeholder="USD" value="${esc(existing?.currency || '')}" maxlength="10" />
+      </div>
+      <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:2px;">
+        <label class="checkbox-label">
+          <input name="remote" type="checkbox" ${existing?.remote ? 'checked' : ''} /> Remote position
+        </label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Job Description</label>
+      <textarea name="job_description" rows="4" placeholder="Paste the job description here…">${esc(existing?.job_description || '')}</textarea>
+    </div>
+  `;
+
+  openModal({
+    title: isEdit ? 'Edit Application' : 'New Application',
+    body,
+    submitLabel: isEdit ? 'Save Changes' : 'Create Application',
+    onSubmit: async (overlay) => {
+      const fields = ['title','company_id','agency_id','source_id','status','job_url','location','applied_at','salary_min','salary_max','currency','remote','job_description'];
+      const data = getFormData(overlay, fields);
+      if (!data.title) throw new Error('Job title is required');
+
+      let result;
+      if (isEdit) {
+        result = await api.patch(`/applications/${existing.application_id}`, data);
+        showToast('Application updated', 'success');
+      } else {
+        result = await api.post('/applications', data);
+        showToast('Application created', 'success');
+      }
+      if (onSaved) await onSaved(result);
+      else renderApplicationsView();
+    },
+  });
+}
+
+// ===== APPLICATION DETAIL =====
+async function renderApplicationDetail(app, onBack) {
+  const content = document.getElementById('content');
+  document.getElementById('header-actions').innerHTML = '';
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+
+  let activity = [], linkedContacts = [];
+  try {
+    await preloadRefData();
+    [activity, linkedContacts] = await Promise.all([
+      api.get(`/applications/${app.application_id}/activity`),
+      api.get(`/applications/${app.application_id}/contacts`),
+    ]);
+    app = await api.get(`/applications/${app.application_id}`);
+  } catch {}
+
+  function render() {
+    const compName = companyName(app.company_id);
+    const agtName = agencyName(app.agency_id);
+    const srcName = sourceName(app.source_id);
+
+    content.innerHTML = `
+      <button class="back-link" id="back-btn">&#8592; Back to Applications</button>
+      <div class="detail-layout">
+        <!-- LEFT: Main info -->
+        <div>
+          <div class="detail-card" style="margin-bottom:20px;">
+            <div class="detail-header">
+              <div class="detail-title">${esc(app.title)}</div>
+              <div class="detail-meta">
+                ${statusBadge(app.status)}
+                ${compName ? `<span class="detail-meta-item">🏢 ${esc(compName)}</span>` : ''}
+                ${agtName ? `<span class="detail-meta-item">🤝 ${esc(agtName)}</span>` : ''}
+                ${app.location ? `<span class="detail-meta-item">📍 ${app.remote ? '🌐 Remote' : esc(app.location)}</span>` : (app.remote ? '<span class="detail-meta-item">🌐 Remote</span>' : '')}
+              </div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-section-title">Details</div>
+              <div class="detail-grid">
+                <div class="detail-field"><label>Status</label>
+                  <div class="status-control">
+                    <select class="status-select" id="status-select">${statusOptions(app.status)}</select>
+                    <button class="btn btn-sm btn-primary" id="status-save-btn">Save</button>
+                  </div>
+                </div>
+                <div class="detail-field"><label>Source</label><span>${esc(srcName || '—')}</span></div>
+                <div class="detail-field"><label>Applied</label><span>${fmtDate(app.applied_at)}</span></div>
+                <div class="detail-field"><label>Created</label><span>${fmtDate(app.created_at)}</span></div>
+                <div class="detail-field"><label>Salary</label><span class="salary-range">${salary(app.salary_min, app.salary_max, app.currency)}</span></div>
+                <div class="detail-field"><label>Job URL</label>
+                  <span>${app.job_url ? `<a class="link-value" href="${esc(app.job_url)}" target="_blank" rel="noreferrer">View Posting ↗</a>` : '—'}</span>
+                </div>
+              </div>
+            </div>
+            ${app.job_description ? `
+            <div class="detail-section">
+              <div class="detail-section-title">Job Description</div>
+              <div style="font-size:13px;color:var(--gray-600);line-height:1.7;white-space:pre-wrap;max-height:200px;overflow-y:auto;">${esc(app.job_description)}</div>
+            </div>` : ''}
+          </div>
+
+          <!-- Linked Contacts -->
+          <div class="detail-card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <h3>Linked Contacts</h3>
+              <button class="btn btn-sm btn-secondary" id="link-contact-btn">+ Link Contact</button>
+            </div>
+            <div id="linked-contacts-wrap" style="padding:16px;">
+              ${linkedContacts.length === 0
+                ? '<p style="color:var(--gray-500);font-size:13px;">No contacts linked to this application.</p>'
+                : `<div class="contact-grid">${linkedContacts.map(c => renderContactCard(c, true, app.application_id)).join('')}</div>`
+              }
+            </div>
+          </div>
+
+          <!-- Edit Application -->
+          <div style="display:flex;gap:10px;margin-bottom:20px;">
+            <button class="btn btn-secondary" id="edit-app-btn">Edit Application</button>
+            <button class="btn btn-danger" id="delete-app-btn">Delete Application</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: Activity -->
+        <div class="detail-card">
+          <div class="card-header"><h3>Activity Log</h3></div>
+          <div class="detail-section">
+            <div class="log-note-form">
+              <input type="text" id="note-event" placeholder="Event label (e.g. 'Sent thank you email')" />
+              <textarea id="note-details" rows="2" placeholder="Details (optional)"></textarea>
+              <div class="log-note-form-actions">
+                <button class="btn btn-sm btn-primary" id="log-note-btn">Add Note</button>
+              </div>
+            </div>
+          </div>
+          <div class="detail-section" id="timeline-wrap">
+            ${renderTimeline(activity)}
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      if (onBack) onBack();
+      else renderApplicationsView();
+    });
+
+    document.getElementById('status-save-btn').addEventListener('click', async () => {
+      const newStatus = document.getElementById('status-select').value;
+      try {
+        app = await api.patch(`/applications/${app.application_id}/status`, { status: newStatus });
+        activity = await api.get(`/applications/${app.application_id}/activity`);
+        showToast('Status updated', 'success');
+        render();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+
+    document.getElementById('log-note-btn').addEventListener('click', async () => {
+      const event = document.getElementById('note-event').value.trim();
+      const details = document.getElementById('note-details').value.trim();
+      if (!event) { showToast('Event label is required', 'error'); return; }
+      try {
+        await api.post(`/applications/${app.application_id}/activity`, { event, details: details || undefined });
+        activity = await api.get(`/applications/${app.application_id}/activity`);
+        document.getElementById('note-event').value = '';
+        document.getElementById('note-details').value = '';
+        document.getElementById('timeline-wrap').innerHTML = renderTimeline(activity);
+        showToast('Note added', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+
+    document.getElementById('edit-app-btn').addEventListener('click', () => {
+      openApplicationModal(app, async (updated) => {
+        app = updated;
+        activity = await api.get(`/applications/${app.application_id}/activity`);
+        render();
+      });
+    });
+
+    document.getElementById('delete-app-btn').addEventListener('click', async () => {
+      if (!confirm('Delete this application? This cannot be undone.')) return;
+      try {
+        await api.delete(`/applications/${app.application_id}`);
+        showToast('Application deleted', 'success');
+        if (onBack) onBack(); else renderApplicationsView();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+
+    document.getElementById('link-contact-btn').addEventListener('click', async () => {
+      const allContacts = await api.get('/contacts');
+      const linkedIds = linkedContacts.map(c => String(c.id));
+      const available = allContacts.filter(c => !linkedIds.includes(String(c.id)));
+      if (available.length === 0) {
+        showToast('No unlinked contacts available', 'default');
+        return;
+      }
+      const opts = available.map(c => `<option value="${c.id}">${esc(c.first_name)} ${esc(c.last_name || '')} ${c.email ? `<${esc(c.email)}>` : ''}</option>`).join('');
+      openModal({
+        title: 'Link a Contact',
+        body: `<div class="form-group"><label>Select Contact</label><select name="contact_id">${opts}</select></div>`,
+        submitLabel: 'Link',
+        onSubmit: async (overlay) => {
+          const contactId = overlay.querySelector('[name="contact_id"]').value;
+          await api.post(`/applications/${app.application_id}/contacts/${contactId}`, {});
+          linkedContacts = await api.get(`/applications/${app.application_id}/contacts`);
+          activity = await api.get(`/applications/${app.application_id}/activity`);
+          render();
+          showToast('Contact linked', 'success');
+        },
+      });
+    });
+
+    content.querySelectorAll('[data-unlink]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const contactId = btn.dataset.unlink;
+        try {
+          await api.delete(`/applications/${app.application_id}/contacts/${contactId}`);
+          linkedContacts = await api.get(`/applications/${app.application_id}/contacts`);
+          activity = await api.get(`/applications/${app.application_id}/activity`);
+          render();
+          showToast('Contact unlinked', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    });
+  }
+
+  render();
+}
+
+function renderTimeline(activity) {
+  if (!activity || activity.length === 0) {
+    return '<p style="color:var(--gray-400);font-size:13px;">No activity yet.</p>';
+  }
+  return `<ul class="timeline">
+    ${[...activity].reverse().map(entry => `
+      <li class="timeline-item">
+        <div class="timeline-dot ${entry.entry_type}">${entry.entry_type === 'system' ? '⚙' : '✏'}</div>
+        <div class="timeline-content">
+          <div class="timeline-event">${esc(entry.event.replace(/_/g, ' '))}</div>
+          ${entry.details ? `<div class="timeline-details">${esc(entry.details)}</div>` : ''}
+          <div class="timeline-time">${fmtDateTime(entry.created_at)}</div>
+        </div>
+      </li>
+    `).join('')}
+  </ul>`;
+}
+
+function renderContactCard(contact, showUnlink = false, appId = null) {
+  const name = [contact.first_name, contact.last_name].filter(Boolean).join(' ');
+  return `
+    <div class="contact-card">
+      <div class="contact-card-name">${esc(name)}</div>
+      ${contact.title ? `<div class="contact-card-title">${esc(contact.title)}</div>` : ''}
+      <div class="contact-card-info">
+        ${contact.email ? `<span>✉ ${esc(contact.email)}</span>` : ''}
+        ${contact.phone ? `<span>📞 ${esc(contact.phone)}</span>` : ''}
+        ${contact.linkedin_url ? `<span><a href="${esc(contact.linkedin_url)}" target="_blank" rel="noreferrer">LinkedIn ↗</a></span>` : ''}
+      </div>
+      <div class="contact-card-actions">
+        <a class="btn btn-sm btn-secondary" href="/api/contacts/${contact.id}/vcard" download="contact.vcf">vCard</a>
+        ${showUnlink ? `<button class="btn btn-sm btn-danger" data-unlink="${contact.id}">Unlink</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ===== COMPANIES VIEW =====
+async function renderCompaniesView() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  setHeaderBtn('+ Add Company', () => openCompanyModal());
+
+  let items = [];
+  try {
+    items = await api.get('/companies');
+  } catch (err) {
+    content.innerHTML = errorState(err.message);
+    return;
+  }
+
+  if (items.length === 0) {
+    content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🏢</div><h3>No companies yet</h3><p>Add companies you are applying to or interested in.</p><button class="btn btn-primary" onclick="openCompanyModal()">+ Add Company</button></div>`;
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Industry</th><th>Location</th><th>Website</th><th>Added</th><th></th></tr></thead>
+          <tbody>
+            ${items.map(c => `
+              <tr data-id="${c.id}">
+                <td class="td-primary">${esc(c.name)}</td>
+                <td class="td-muted">${esc(c.industry || '—')}</td>
+                <td class="td-muted">${esc(c.location || '—')}</td>
+                <td>${c.website ? `<a class="link-value" href="${esc(c.website)}" target="_blank" rel="noreferrer">${esc(c.website.replace(/^https?:\/\//, ''))}</a>` : '—'}</td>
+                <td class="td-muted">${fmtDate(c.created_at)}</td>
+                <td>
+                  <div class="actions-cell">
+                    <button class="btn btn-ghost btn-sm" data-edit="${c.id}">Edit</button>
+                    <button class="btn btn-danger btn-sm" data-delete="${c.id}">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  content.querySelectorAll('tbody tr').forEach(row => {
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('.actions-cell')) return;
+      const item = items.find(i => String(i.id) === String(row.dataset.id));
+      renderEntityDetail('company', item, () => renderCompaniesView());
+    });
+  });
+
+  content.querySelectorAll('[data-edit]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = items.find(i => String(i.id) === String(btn.dataset.edit));
+      openCompanyModal(item, async () => renderCompaniesView());
+    });
+  });
+
+  content.querySelectorAll('[data-delete]').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!confirm('Delete this company?')) return;
+      try {
+        await api.delete(`/companies/${btn.dataset.delete}`);
+        showToast('Company deleted', 'success');
+        renderCompaniesView();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
+}
+
+function openCompanyModal(existing = null, onSaved = null) {
+  const isEdit = !!existing;
+  const body = `
+    <div class="form-group"><label>Company Name *</label><input name="name" type="text" placeholder="Acme Corp" value="${esc(existing?.name || '')}" /></div>
+    <div class="form-group"><label>Industry</label><input name="industry" type="text" placeholder="Technology" value="${esc(existing?.industry || '')}" /></div>
+    <div class="form-group"><label>Location</label><input name="location" type="text" placeholder="San Francisco, CA" value="${esc(existing?.location || '')}" /></div>
+    <div class="form-group"><label>Website</label><input name="website" type="url" placeholder="https://acme.com" value="${esc(existing?.website || '')}" /></div>
+  `;
+  openModal({
+    title: isEdit ? 'Edit Company' : 'Add Company',
+    body,
+    submitLabel: isEdit ? 'Save Changes' : 'Add Company',
+    onSubmit: async (overlay) => {
+      const data = getFormData(overlay, ['name','industry','location','website']);
+      if (!data.name) throw new Error('Company name is required');
+      if (isEdit) { await api.patch(`/companies/${existing.id}`, data); showToast('Company updated', 'success'); }
+      else { await api.post('/companies', data); showToast('Company added', 'success'); }
+      await preloadRefData();
+      if (onSaved) await onSaved(); else renderCompaniesView();
+    },
+  });
+}
+
+// ===== ENTITY DETAIL (Company / Agency) =====
+async function renderEntityDetail(type, item, onBack) {
+  const content = document.getElementById('content');
+  document.getElementById('header-actions').innerHTML = '';
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+
+  const endpoint = type === 'company' ? 'companies' : 'agencies';
+  let notes = [], contacts = [];
+  try {
+    [notes, contacts] = await Promise.all([
+      api.get(`/${endpoint}/${item.id}/notes`),
+      api.get(`/${endpoint}/${item.id}/contacts`),
+    ]);
+  } catch {}
+
+  content.innerHTML = `
+    <button class="back-link" id="back-btn">&#8592; Back</button>
+    <div class="detail-card" style="margin-bottom:20px;">
+      <div class="detail-header">
+        <div class="detail-title">${esc(item.name)}</div>
+        <div class="detail-meta">
+          ${item.industry ? `<span class="detail-meta-item">🏭 ${esc(item.industry)}</span>` : ''}
+          ${item.location ? `<span class="detail-meta-item">📍 ${esc(item.location)}</span>` : ''}
+          ${item.website ? `<span class="detail-meta-item"><a class="link-value" href="${esc(item.website)}" target="_blank" rel="noreferrer">${esc(item.website.replace(/^https?:\/\//, ''))}</a></span>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+      <div class="detail-card">
+        <div class="card-header"><h3>Notes</h3></div>
+        <div style="padding:16px;">
+          ${notes.length === 0
+            ? '<p style="color:var(--gray-500);font-size:13px;margin-bottom:12px;">No notes yet.</p>'
+            : notes.map(n => `
+              <div class="note-card">
+                <div class="note-content">${esc(n.content)}</div>
+                <div class="note-meta">
+                  <span style="font-size:11px;color:var(--gray-400);">${fmtDate(n.created_at)}</span>
+                  <button class="btn btn-ghost btn-sm" data-delete-note="${n.id}">Delete</button>
+                </div>
+              </div>
+            `).join('')}
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <div class="card-header"><h3>Contacts</h3></div>
+        <div style="padding:16px;">
+          ${contacts.length === 0
+            ? '<p style="color:var(--gray-500);font-size:13px;">No contacts linked.</p>'
+            : `<div class="contact-grid">${contacts.map(c => renderContactCard(c)).join('')}</div>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('back-btn').addEventListener('click', () => {
+    if (onBack) onBack(); else navigate(type === 'company' ? 'companies' : 'agencies');
+  });
+
+  content.querySelectorAll('[data-delete-note]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this note?')) return;
+      try {
+        await api.delete(`/notes/${btn.dataset.deleteNote}`);
+        notes = notes.filter(n => String(n.id) !== String(btn.dataset.deleteNote));
+        showToast('Note deleted', 'success');
+        renderEntityDetail(type, item, onBack);
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
+}
+
+// ===== AGENCIES VIEW =====
+async function renderAgenciesView() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  setHeaderBtn('+ Add Agency', () => openAgencyModal());
+
+  let items = [];
+  try { items = await api.get('/agencies'); }
+  catch (err) { content.innerHTML = errorState(err.message); return; }
+
+  if (items.length === 0) {
+    content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🤝</div><h3>No agencies yet</h3><p>Track staffing agencies and recruiters here.</p><button class="btn btn-primary" onclick="openAgencyModal()">+ Add Agency</button></div>`;
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Location</th><th>Website</th><th>Added</th><th></th></tr></thead>
+          <tbody>
+            ${items.map(a => `
+              <tr data-id="${a.id}">
+                <td class="td-primary">${esc(a.name)}</td>
+                <td class="td-muted">${esc(a.location || '—')}</td>
+                <td>${a.website ? `<a class="link-value" href="${esc(a.website)}" target="_blank" rel="noreferrer">${esc(a.website.replace(/^https?:\/\//, ''))}</a>` : '—'}</td>
+                <td class="td-muted">${fmtDate(a.created_at)}</td>
+                <td>
+                  <div class="actions-cell">
+                    <button class="btn btn-ghost btn-sm" data-edit="${a.id}">Edit</button>
+                    <button class="btn btn-danger btn-sm" data-delete="${a.id}">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  content.querySelectorAll('tbody tr').forEach(row => {
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('.actions-cell')) return;
+      const item = items.find(i => String(i.id) === String(row.dataset.id));
+      renderEntityDetail('agency', item, () => renderAgenciesView());
+    });
+  });
+
+  content.querySelectorAll('[data-edit]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = items.find(i => String(i.id) === String(btn.dataset.edit));
+      openAgencyModal(item, async () => renderAgenciesView());
+    });
+  });
+
+  content.querySelectorAll('[data-delete]').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!confirm('Delete this agency?')) return;
+      try {
+        await api.delete(`/agencies/${btn.dataset.delete}`);
+        showToast('Agency deleted', 'success');
+        renderAgenciesView();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
+}
+
+function openAgencyModal(existing = null, onSaved = null) {
+  const isEdit = !!existing;
+  const body = `
+    <div class="form-group"><label>Agency Name *</label><input name="name" type="text" placeholder="Recruiting Agency Inc." value="${esc(existing?.name || '')}" /></div>
+    <div class="form-group"><label>Location</label><input name="location" type="text" placeholder="New York, NY" value="${esc(existing?.location || '')}" /></div>
+    <div class="form-group"><label>Website</label><input name="website" type="url" placeholder="https://..." value="${esc(existing?.website || '')}" /></div>
+  `;
+  openModal({
+    title: isEdit ? 'Edit Agency' : 'Add Agency',
+    body,
+    submitLabel: isEdit ? 'Save Changes' : 'Add Agency',
+    onSubmit: async (overlay) => {
+      const data = getFormData(overlay, ['name','location','website']);
+      if (!data.name) throw new Error('Agency name is required');
+      if (isEdit) { await api.patch(`/agencies/${existing.id}`, data); showToast('Agency updated', 'success'); }
+      else { await api.post('/agencies', data); showToast('Agency added', 'success'); }
+      await preloadRefData();
+      if (onSaved) await onSaved(); else renderAgenciesView();
+    },
+  });
+}
+
+// ===== CONTACTS VIEW =====
+async function renderContactsView() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  setHeaderBtn('+ Add Contact', () => openContactModal());
+
+  let items = [];
+  try {
+    await preloadRefData();
+    items = await api.get('/contacts');
+  } catch (err) { content.innerHTML = errorState(err.message); return; }
+
+  if (items.length === 0) {
+    content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👤</div><h3>No contacts yet</h3><p>Add recruiters, hiring managers, and networking contacts.</p><button class="btn btn-primary" onclick="openContactModal()">+ Add Contact</button></div>`;
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Title</th><th>Email</th><th>Phone</th><th>Company / Agency</th><th></th></tr></thead>
+          <tbody>
+            ${items.map(c => `
+              <tr>
+                <td class="td-primary">${esc([c.first_name, c.last_name].filter(Boolean).join(' '))}</td>
+                <td class="td-muted">${esc(c.title || '—')}</td>
+                <td>${c.email ? `<a class="link-value" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '—'}</td>
+                <td class="td-muted">${esc(c.phone || '—')}</td>
+                <td class="td-muted">${esc(companyName(c.company_id) || agencyName(c.agency_id) || '—')}</td>
+                <td>
+                  <div class="actions-cell">
+                    <a class="btn btn-ghost btn-sm" href="/api/contacts/${c.id}/vcard" download="contact.vcf">vCard</a>
+                    <button class="btn btn-ghost btn-sm" data-edit="${c.id}">Edit</button>
+                    <button class="btn btn-danger btn-sm" data-delete="${c.id}">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  content.querySelectorAll('[data-edit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = items.find(i => String(i.id) === String(btn.dataset.edit));
+      openContactModal(item, async () => renderContactsView());
+    });
+  });
+
+  content.querySelectorAll('[data-delete]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this contact?')) return;
+      try {
+        await api.delete(`/contacts/${btn.dataset.delete}`);
+        showToast('Contact deleted', 'success');
+        renderContactsView();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
+}
+
+function openContactModal(existing = null, onSaved = null) {
+  const isEdit = !!existing;
+  const companyOptions = `<option value="">None</option>${companies.map(c => `<option value="${c.id}" ${existing?.company_id == c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}`;
+  const agencyOptions = `<option value="">None</option>${agencies.map(a => `<option value="${a.id}" ${existing?.agency_id == a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}`;
+
+  const body = `
+    <div class="form-row">
+      <div class="form-group"><label>First Name *</label><input name="first_name" type="text" placeholder="Jane" value="${esc(existing?.first_name || '')}" /></div>
+      <div class="form-group"><label>Last Name</label><input name="last_name" type="text" placeholder="Smith" value="${esc(existing?.last_name || '')}" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Email</label><input name="email" type="email" placeholder="jane@example.com" value="${esc(existing?.email || '')}" /></div>
+      <div class="form-group"><label>Phone</label><input name="phone" type="tel" placeholder="+1 555 000 0000" value="${esc(existing?.phone || '')}" /></div>
+    </div>
+    <div class="form-group"><label>Job Title</label><input name="title" type="text" placeholder="Recruiter" value="${esc(existing?.title || '')}" /></div>
+    <div class="form-row">
+      <div class="form-group"><label>Company</label><select name="company_id">${companyOptions}</select></div>
+      <div class="form-group"><label>Agency</label><select name="agency_id">${agencyOptions}</select></div>
+    </div>
+    <div class="form-group"><label>LinkedIn URL</label><input name="linkedin_url" type="url" placeholder="https://linkedin.com/in/..." value="${esc(existing?.linkedin_url || '')}" /></div>
+    <div class="form-group"><label>Notes</label><textarea name="notes" rows="3" placeholder="Any notes about this contact...">${esc(existing?.notes || '')}</textarea></div>
+  `;
+
+  openModal({
+    title: isEdit ? 'Edit Contact' : 'Add Contact',
+    body,
+    submitLabel: isEdit ? 'Save Changes' : 'Add Contact',
+    onSubmit: async (overlay) => {
+      const data = getFormData(overlay, ['first_name','last_name','email','phone','title','company_id','agency_id','linkedin_url','notes']);
+      if (!data.first_name) throw new Error('First name is required');
+      if (isEdit) { await api.patch(`/contacts/${existing.id}`, data); showToast('Contact updated', 'success'); }
+      else { await api.post('/contacts', data); showToast('Contact added', 'success'); }
+      if (onSaved) await onSaved(); else renderContactsView();
+    },
+  });
+}
+
+// ===== NOTES VIEW =====
+async function renderNotesView() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  setHeaderBtn('+ Add Note', () => openNoteModal());
+
+  let items = [];
+  try {
+    await preloadRefData();
+    items = await api.get('/notes');
+  } catch (err) { content.innerHTML = errorState(err.message); return; }
+
+  if (items.length === 0) {
+    content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">✏</div><h3>No notes yet</h3><p>Add notes linked to companies, agencies, or job sources.</p><button class="btn btn-primary" onclick="openNoteModal()">+ Add Note</button></div>`;
+    return;
+  }
+
+  content.innerHTML = items.map(n => {
+    const links = [];
+    if (n.company_id) links.push(`Company: ${esc(companyName(n.company_id))}`);
+    if (n.agency_id) links.push(`Agency: ${esc(agencyName(n.agency_id))}`);
+    if (n.source_id) links.push(`Source: ${esc(sourceName(n.source_id))}`);
+    return `
+      <div class="note-card">
+        <div class="note-content">${esc(n.content)}</div>
+        <div class="note-meta">
+          <div class="note-tags">${links.map(l => `<span class="tag">${l}</span>`).join('')}</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;color:var(--gray-400);">${fmtDate(n.created_at)}</span>
+            <button class="btn btn-ghost btn-sm" data-edit="${n.id}">Edit</button>
+            <button class="btn btn-danger btn-sm" data-delete="${n.id}">Delete</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  content.querySelectorAll('[data-edit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = items.find(i => String(i.id) === String(btn.dataset.edit));
+      openNoteModal(item, async () => renderNotesView());
+    });
+  });
+
+  content.querySelectorAll('[data-delete]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this note?')) return;
+      try {
+        await api.delete(`/notes/${btn.dataset.delete}`);
+        showToast('Note deleted', 'success');
+        renderNotesView();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
+}
+
+function openNoteModal(existing = null, onSaved = null) {
+  const isEdit = !!existing;
+  const companyOptions = `<option value="">None</option>${companies.map(c => `<option value="${c.id}" ${existing?.company_id == c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}`;
+  const agencyOptions = `<option value="">None</option>${agencies.map(a => `<option value="${a.id}" ${existing?.agency_id == a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}`;
+  const sourceOptions = `<option value="">None</option>${sources.map(s => `<option value="${s.id}" ${existing?.source_id == s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}`;
+
+  const body = `
+    <div class="form-group"><label>Note *</label><textarea name="content" rows="5" placeholder="Write your note here…">${esc(existing?.content || '')}</textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Company</label><select name="company_id">${companyOptions}</select></div>
+      <div class="form-group"><label>Agency</label><select name="agency_id">${agencyOptions}</select></div>
+    </div>
+    <div class="form-group"><label>Job Source</label><select name="source_id">${sourceOptions}</select></div>
+  `;
+
+  openModal({
+    title: isEdit ? 'Edit Note' : 'Add Note',
+    body,
+    submitLabel: isEdit ? 'Save Changes' : 'Add Note',
+    onSubmit: async (overlay) => {
+      const data = getFormData(overlay, ['content','company_id','agency_id','source_id']);
+      if (!data.content) throw new Error('Note content is required');
+      if (isEdit) { await api.patch(`/notes/${existing.id}`, data); showToast('Note updated', 'success'); }
+      else { await api.post('/notes', data); showToast('Note added', 'success'); }
+      if (onSaved) await onSaved(); else renderNotesView();
+    },
+  });
+}
+
+// ===== SOURCES VIEW =====
+async function renderSourcesView() {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  setHeaderBtn('+ Add Source', () => openSourceModal());
+
+  let items = [];
+  try { items = await api.get('/job-sources'); }
+  catch (err) { content.innerHTML = errorState(err.message); return; }
+
+  if (items.length === 0) {
+    content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔗</div><h3>No job sources yet</h3><p>Track LinkedIn, Indeed, and other places you find jobs.</p><button class="btn btn-primary" onclick="openSourceModal()">+ Add Source</button></div>`;
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="card">
+      ${items.map(s => `
+        <div class="source-item">
+          <div>
+            <div class="source-name">${esc(s.name)}</div>
+            ${s.url ? `<a class="source-url" href="${esc(s.url)}" target="_blank" rel="noreferrer">${esc(s.url)}</a>` : ''}
+          </div>
+          <div class="actions-cell">
+            <button class="btn btn-ghost btn-sm" data-edit="${s.id}">Edit</button>
+            <button class="btn btn-danger btn-sm" data-delete="${s.id}">Delete</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  content.querySelectorAll('[data-edit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = items.find(i => String(i.id) === String(btn.dataset.edit));
+      openSourceModal(item, async () => renderSourcesView());
+    });
+  });
+
+  content.querySelectorAll('[data-delete]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this job source?')) return;
+      try {
+        await api.delete(`/job-sources/${btn.dataset.delete}`);
+        showToast('Job source deleted', 'success');
+        renderSourcesView();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
+}
+
+function openSourceModal(existing = null, onSaved = null) {
+  const isEdit = !!existing;
+  const body = `
+    <div class="form-group"><label>Source Name *</label><input name="name" type="text" placeholder="LinkedIn" value="${esc(existing?.name || '')}" /></div>
+    <div class="form-group"><label>URL</label><input name="url" type="url" placeholder="https://linkedin.com/jobs" value="${esc(existing?.url || '')}" /></div>
+  `;
+  openModal({
+    title: isEdit ? 'Edit Job Source' : 'Add Job Source',
+    body,
+    submitLabel: isEdit ? 'Save Changes' : 'Add Source',
+    onSubmit: async (overlay) => {
+      const data = getFormData(overlay, ['name','url']);
+      if (!data.name) throw new Error('Source name is required');
+      if (isEdit) { await api.patch(`/job-sources/${existing.id}`, data); showToast('Source updated', 'success'); }
+      else { await api.post('/job-sources', data); showToast('Source added', 'success'); }
+      await preloadRefData();
+      if (onSaved) await onSaved(); else renderSourcesView();
+    },
+  });
+}
+
+// ===== UTILS =====
+function setHeaderBtn(label, onClick) {
+  const el = document.getElementById('header-actions');
+  el.innerHTML = `<button class="btn btn-primary" id="header-add-btn">${esc(label)}</button>`;
+  document.getElementById('header-add-btn').addEventListener('click', onClick);
+}
+
+function errorState(msg) {
+  return `<div class="empty-state"><div class="empty-state-icon">⚠</div><h3>Something went wrong</h3><p>${esc(msg)}</p></div>`;
+}
+
+// ===== INIT =====
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => navigate(item.dataset.view));
+});
+
+navigate('applications');
+</script>
+</body>
+</html>
