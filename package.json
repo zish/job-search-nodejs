@@ -21,12 +21,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/zish/job-search.git"
+    "url": "https://github.com/zish/job-search-nodejs.git"
   },
   "bugs": {
-    "url": "https://github.com/zish/job-search/issues"
+    "url": "https://github.com/zish/job-search-nodejs/issues"
   },
-  "homepage": "https://github.com/zish/job-search#readme",
+  "homepage": "https://github.com/zish/job-search-nodejs#readme",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
